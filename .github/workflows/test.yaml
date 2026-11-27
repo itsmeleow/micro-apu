@@ -23,6 +23,13 @@ jobs:
         shell: bash
         run: pip install -r test/requirements.txt
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Host and standalone tests
+        run: make host sv audio
+
       - name: Run tests
         run: |
           cd test

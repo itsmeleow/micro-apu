@@ -78,7 +78,8 @@ export function sequence(steps, bpm) {
 // Each playback has one timer. Reconstruct held notes when resuming mid-chord.
 export class Player {
   constructor(voices, changed = () => {}, time = () => performance.now(),
-              schedule = setTimeout, cancel = clearTimeout) {
+              schedule = (callback, delay) => setTimeout(callback, delay),
+              cancel = timer => clearTimeout(timer)) {
     Object.assign(this, {voices, changed, time, schedule, cancel});
     this.track = null;
     this.timer = null;
