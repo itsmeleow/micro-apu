@@ -1,3 +1,4 @@
+PORT ?= 8000
 TOP = tt_um_leowang_micro_apu
 RTL = src/pulse_voice.sv src/$(TOP).sv
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
@@ -37,4 +38,4 @@ host:
 check: lint sv rtl host audio
 
 studio:
-	python3 -m http.server 8000 --bind 127.0.0.1 --directory web
+	python3 scripts/studio_server.py --port $(PORT)

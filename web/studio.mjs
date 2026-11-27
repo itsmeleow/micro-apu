@@ -16,7 +16,6 @@ const keys = new Map(), pointers = new Map();
 const voices = new Voices(spec, words => {
   const line = packet(words);
   transport.send(line);
-  $("register").textContent = line.trim();
   refreshVoices();
 });
 const player = new Player(voices, refreshPlayer);
@@ -168,7 +167,7 @@ async function disconnect(message = "") {
   $("connect").disabled = true;
   try { await old?.close(); } catch (err) { message ||= err.message; }
   $("connect").textContent = "Connect board"; $("connect").disabled = false;
-  $("status").textContent = "Simulation"; error(message);
+  $("status").textContent = ""; $("status").classList.remove("connected"); error(message);
 }
 $("connect").onclick = async () => {
   if (board) return disconnect();
@@ -183,9 +182,29 @@ $("connect").onclick = async () => {
     board = link;
     await link.open();
     transport = link; silence();
-    $("status").textContent = "Board connected"; $("connect").textContent = "Disconnect"; error("");
+    $("status").textContent = "Board connected"; $("status").classList.add("connected"); $("connect").textContent = "Disconnect"; error("");
     $("connect").disabled = false;
   } catch (err) { await disconnect(err.message); }
 };
+const tabs = [$('sequence-tab'), $('midi-tab')];
+function selectTab(selected) {
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+for (const tab of tabs) {
+  tab.onclick = () => selectTab(tab);
+  tab.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] :
+      tabs.find(candidate => candidate !== tab);
+    selectTab(next);
+    next.focus();
+  };
+}
 rebuildKeys();
 loadDemo();

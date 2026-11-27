@@ -1,0 +1,28 @@
+# Digilent Basys 3, XC7A35T-1CPG236C. Pin map from Digilent Master XDC.
+set_property PACKAGE_PIN W5 [get_ports clk]
+set_property PACKAGE_PIN U18 [get_ports btnC]
+set_property PACKAGE_PIN B18 [get_ports RsRx]
+set_property PACKAGE_PIN A18 [get_ports RsTx]
+set_property PACKAGE_PIN U16 [get_ports {led[0]}]
+set_property PACKAGE_PIN E19 [get_ports {led[1]}]
+set_property PACKAGE_PIN U19 [get_ports {led[2]}]
+set_property PACKAGE_PIN J1 [get_ports {JA[0]}]
+set_property PACKAGE_PIN L2 [get_ports {JA[1]}]
+set_property PACKAGE_PIN J2 [get_ports {JA[2]}]
+set_property PACKAGE_PIN G2 [get_ports {JA[3]}]
+set_property PACKAGE_PIN H1 [get_ports {JA[4]}]
+set_property PACKAGE_PIN K2 [get_ports {JA[5]}]
+set_property PACKAGE_PIN H2 [get_ports {JA[6]}]
+set_property PACKAGE_PIN G3 [get_ports {JA[7]}]
+set_property IOSTANDARD LVCMOS33 [get_ports *]
+create_clock -name system_clock -period 10.000 [get_ports clk]
+create_generated_clock -name apu_clock -source [get_ports clk] -divide_by 50 [get_pins clock_buffer/O]
+# External asynchronous inputs terminate only at the first synchronizer stage.
+set_false_path -from [get_ports btnC] -to [get_pins {reset_sync_reg[0]/D}]
+set_false_path -from [get_ports RsRx] -to [get_pins {serial/rx_sync_reg[0]/D}]
+# UART and LEDs have no external synchronous capture clock.
+# Bound their output propagation to 20 ns (UART bit time is 8.68 us).
+set_max_delay -datapath_only 20 -from [get_clocks {system_clock apu_clock}] -to [get_ports {RsTx led[*]}]
+set_output_delay -clock apu_clock 0 [get_ports {JA[*]}]
+set_property CFGBVS VCCO [current_design]
+set_property CONFIG_VOLTAGE 3.3 [current_design]

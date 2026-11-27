@@ -1,29 +1,28 @@
 name: fpga
-
 on:
   push:
-    # Comment out (or remove) the following line to run the FPGA workflow on every push:
-    branches: none
+  pull_request:
   workflow_dispatch:
-
+    inputs:
+      build_bitstream:
+        description: 'Run Vivado on a self-hosted runner labelled vivado'
+        type: boolean
+        default: false
 jobs:
-  fpga:
+  simulation:
     runs-on: ubuntu-24.04
     steps:
-      - name: checkout repo
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
       - uses: actions/checkout@v6
-        with:
-          repository: TinyTapeout/tt-support-tools
-          ref: 21568ef7dc774bfadfd3ff6793f36f8437d088b2
-          path: tt
-      - uses: YosysHQ/setup-oss-cad-suite@v4
-      - name: Build micro-tile FPGA image
-        run: bash fpga/build.sh
+      - run: sudo apt-get update && sudo apt-get install -y iverilog
+      - run: bash fpga/test.sh
+  bitstream:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_bitstream
+    needs: simulation
+    runs-on: [self-hosted, vivado]
+    steps:
+      - uses: actions/checkout@v6
+      - run: bash fpga/build.sh
       - uses: actions/upload-artifact@v7
         with:
-          name: fpga_bitstream
-          path: build/fpga/
+          name: basys3_bitstream
+          path: build/basys3/

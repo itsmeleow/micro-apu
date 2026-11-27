@@ -17,4 +17,7 @@ build/
 __pycache__/
 .pytest_cache/
 AGENTS.md
+
+.Xil/
+clockInfo.txt
 /reports/

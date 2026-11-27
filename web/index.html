@@ -3,46 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#202623">
+  <meta name="theme-color" content="#141517">
   <title>MicroAPU Studio</title>
   <link rel="stylesheet" href="./studio.css">
 </head>
 <body>
 <main>
   <header>
-    <h1>MicroAPU Studio</h1>
-    <div class="connection"><span id="status" role="status">Simulation</span><button id="connect">Connect board</button></div>
+    <h1>MicroAPU <span>Studio</span></h1>
+    <div class="connection"><span id="status" role="status"></span><button id="connect">Connect board</button></div>
   </header>
-  <section aria-labelledby="keyboard-title">
-    <div class="bar"><h2 id="keyboard-title">Keyboard</h2>
-      <label>Octave <select id="octave"></select></label>
+  <section class="instrument" aria-labelledby="keyboard-title">
+    <div class="bar keyboard-controls">
+      <h2 id="keyboard-title">Keyboard</h2>
+      <label>Octave <select id="octave" aria-label="Keyboard octave"></select></label>
+      <label class="preview-control" title="Play a local audio preview through your browser"><input type="checkbox" id="preview"> Browser audio</label>
       <button id="mute" class="panic">All notes off</button>
     </div>
-    <div class="keyboard" id="keys" aria-label="Piano keyboard"></div>
     <div class="voices">
-      <label><input type="checkbox" id="enable0" checked> Voice 1 <output id="voice0">Silent</output></label>
-      <label><input type="checkbox" id="enable1" checked> Voice 2 <output id="voice1">Silent</output></label>
-      <label><input type="checkbox" id="preview"> Browser audio preview</label>
+      <label><input type="checkbox" id="enable0" checked><span>Voice 1</span><output id="voice0">Silent</output></label>
+      <label><input type="checkbox" id="enable1" checked><span>Voice 2</span><output id="voice1">Silent</output></label>
     </div>
+    <div class="keyboard" id="keys" aria-label="Piano keyboard"></div>
   </section>
-  <section aria-labelledby="sequence-title">
-    <div class="bar"><h2 id="sequence-title">Step sequencer</h2>
-      <label>Tempo <input id="tempo" type="number" min="40" max="240" value="160" step="1"> BPM</label>
-      <button id="demo">Load demo</button>
-      <button id="sequence" class="play">Play sequence</button>
+  <div class="workspace">
+    <div class="tabs" role="tablist" aria-label="Playback source">
+      <button id="sequence-tab" role="tab" aria-selected="true" aria-controls="sequence-panel" tabindex="0">Step sequencer</button>
+      <button id="midi-tab" role="tab" aria-selected="false" aria-controls="midi-panel" tabindex="-1">MIDI player</button>
     </div>
-    <div class="steps" id="steps"></div>
-  </section>
-  <section aria-labelledby="midi-title">
-    <div class="bar"><h2 id="midi-title">MIDI player</h2>
-      <label class="file">Open MIDI file<input type="file" accept=".mid,.midi,audio/midi" id="midi"></label>
-      <button id="play-midi" class="play" disabled>Play MIDI</button>
-    </div>
-    <p id="midi-info">Open a type 0 or type 1 MIDI file.</p>
-  </section>
+    <section id="sequence-panel" role="tabpanel" aria-labelledby="sequence-tab">
+      <div class="bar">
+        <p class="sequence-help">Two parts · eight steps · eighth notes</p>
+        <label>Tempo <input id="tempo" type="number" min="40" max="240" value="160" step="1"> BPM</label>
+        <button id="demo">Load demo</button>
+        <button id="sequence" class="play"><span aria-hidden="true">▶</span> Play pattern</button>
+      </div>
+      <div class="sequence-grid">
+        <div class="part-labels" aria-hidden="true"><span>Step</span><span>Part 1</span><span>Part 2</span></div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </section>
+    <section id="midi-panel" role="tabpanel" aria-labelledby="midi-tab" hidden>
+      <div class="bar">
+        <label class="file">Open MIDI file<input type="file" accept=".mid,.midi,audio/midi" id="midi"></label>
+        <p id="midi-info">Type 0 or type 1 · .mid / .midi</p>
+        <button id="play-midi" class="play" disabled><span aria-hidden="true">▶</span> Play MIDI</button>
+      </div>
+    </section>
+  </div>
   <footer>
-    <div><span id="playing" role="status">Stopped</span> <small id="register"></small></div>
-    <div><button id="pause" disabled>Pause</button> <button id="stop" disabled>Stop</button></div>
+    <span id="playing" role="status">Stopped</span>
+    <div class="transport"><button id="pause" disabled>Pause</button><button id="stop" disabled><span aria-hidden="true">■</span> Stop</button></div>
   </footer>
   <p id="message" role="alert"></p>
 </main>
