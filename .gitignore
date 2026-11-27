@@ -16,3 +16,4 @@ build/
 /tt
 __pycache__/
 .pytest_cache/
+AGENTS.md
