@@ -1,6 +1,6 @@
 # Basys 3 implementation
 
-The FPGA target is the Digilent Basys 3, with an XC7A35T-1CPG236C Artix-7. The adapter wraps the same verified ASIC modules with a 100 MHz to 2 MHz clock divider, UART and command parser. It accepts Studio's existing protocol through the board's onboard USB-UART bridge at 115200 baud, 8N1. It needs no RP2040/RP2350 controller.
+The FPGA target is the Digilent Basys 3, with an XC7A35T-1CPG236C Artix-7. The adapter wraps the same verified ASIC modules with a 100 MHz to 2 MHz clock divider, UART and command parser. It accepts Studio's serial protocol through the board's onboard USB-UART bridge at 115200 baud, 8N1. It needs no RP2040/RP2350 controller.
 
 ## Build and program
 
@@ -11,11 +11,11 @@ bash fpga/test.sh
 bash fpga/build.sh
 ```
 
-The bitstream is build/basys3/micro_apu.bit. Timing, utilization and DRC reports are in that directory. The build fails on negative setup or hold slack and Vivado checks pin assignments before emitting the bitstream. FPGA-only generated copies make input net types explicit for Vivado. The ASIC source files remain the source of truth.
+The bitstream is `build/basys3/micro_apu.bit`. Timing, utilization and DRC reports are in that directory. The build fails on negative setup or hold slack and Vivado checks pin assignments before emitting the bitstream.
 
 To load the image, connect the Basys 3 PROG USB port, power the board, open Vivado Hardware Manager, select Open Target → Auto Connect, then Program Device and select micro_apu.bit. This loads volatile FPGA configuration. Reprogram after power cycling. Close serial terminals before connecting Studio.
 
-In Studio select Connect board and the Basys 3 serial port, then play the keyboard or load a MIDI file. The browser audio preview can be turned off to hear only the board output. The Python fallback also works with software/play.py PORT 69 76. Center button resets the design. LED0 and LED1 show voice waveforms, and LED2 shows an armed serial session.
+In Studio select Connect board and the Basys 3 serial port, then play the keyboard or load a MIDI file. The browser audio preview can be turned off to hear only the board output. For command-line playback, install `pyserial` and run `python3 software/play.py PORT 69 76`. Center button resets the design. LED0 and LED1 show voice waveforms, and LED2 shows an armed serial session.
 
 ## Audio wiring
 
@@ -42,4 +42,4 @@ The UART uses 868 board clocks per bit, approximately 115207 baud. Both asynchro
 
 The self-checking simulation sends real UART frames through the top-level pins and checks the handshake response, chord registers, malformed-frame rejection, session rearming, watchdog and center-button reset. Vivado builds the actual device bitstream locally. Physical Basys 3 sound and USB operation remain untested.
 
-The fpga workflow runs simulation on GitHub-hosted runners. Full bitstream builds require Vivado. A manual workflow input enables the build on a self-hosted runner labelled vivado with Vivado on PATH. Without that runner, use the local build command. The previous FabricFox image is superseded by this target.
+The fpga workflow runs simulation on GitHub-hosted runners. Full bitstream builds require Vivado. A manual workflow input enables the build on a self-hosted runner labelled vivado with Vivado on PATH. Without that runner, use the local build command.

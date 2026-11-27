@@ -54,9 +54,16 @@ $("preview").onchange = async event => {
   }
 };
 $("pause").onclick = () => player.timer === null ? player.play() : player.pause();
-window.addEventListener("blur", silence);
+function releaseKeys() {
+  for (const id of keys.keys()) voices.off(id);
+  for (const id of pointers.values()) voices.off(id);
+  for (const key of $("keys").children) voices.off("button-" + key.dataset.note);
+  keys.clear();
+  pointers.clear();
+}
+window.addEventListener("blur", releaseKeys);
 window.addEventListener("pagehide", silence);
-document.addEventListener("visibilitychange", () => { if (document.hidden) silence(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseKeys(); });
 for (let i = 0; i < 2; i++)
   $("enable" + i).onchange = event => voices.enable(i, event.target.checked);
 
@@ -144,19 +151,42 @@ $("sequence").onclick = () => {
   } catch (err) { error(err.message); }
 };
 $("tempo").onchange = silence;
-$("midi").onchange = async event => {
-  const file = event.target.files[0];
-  silence(); midi = null; $("play-midi").disabled = true;
-  if (!file) return;
+let midiRequest = 0;
+async function loadMidi(name, read) {
+  const request = ++midiRequest;
+  silence(); midi = null; $("play-midi").disabled = true; error("");
+  $("midi-info").textContent = name ? "Loading " + name + "…" : "Type 0 or type 1 · .mid / .midi";
+  if (!name) return;
   try {
-    if (file.size > 4_000_000) throw Error("MIDI file exceeds 4 MB");
-    const track = parseMidi(new Uint8Array(await file.arrayBuffer()));
-    if (event.target.files[0] !== file) return;
-    midi = track;
-    $("midi-info").textContent = file.name + " · " + (midi.end / 1000).toFixed(1) + " s" +
+    const bytes = await read();
+    if (request !== midiRequest) return;
+    if (bytes.byteLength > 4_000_000) throw Error("MIDI file exceeds 4 MB");
+    midi = parseMidi(new Uint8Array(bytes));
+    $("midi-info").textContent = name + " · " + (midi.end / 1000).toFixed(1) + " s" +
       (midi.skipped.length ? " · Ignored " + midi.skipped.join(", ") : "");
-    $("play-midi").disabled = false; error("");
-  } catch (err) { $("midi-info").textContent = file.name; error(err.message); }
+    $("play-midi").disabled = false;
+  } catch (err) {
+    if (request !== midiRequest) return;
+    $("midi-info").textContent = name;
+    error(err.message);
+  }
+}
+$("midi-song").onchange = event => {
+  const name = event.target.value;
+  $("midi").value = "";
+  void loadMidi(name, async () => {
+    const response = await fetch(encodeURIComponent(name));
+    if (!response.ok) throw Error("Could not load " + name);
+    return response.arrayBuffer();
+  });
+};
+$("midi").onchange = event => {
+  const file = event.target.files[0];
+  $("midi-song").value = "";
+  void loadMidi(file?.name, async () => {
+    if (file.size > 4_000_000) throw Error("MIDI file exceeds 4 MB");
+    return file.arrayBuffer();
+  });
 };
 $("play-midi").onclick = () => { if (midi) { silence(); source = "MIDI"; player.play(midi); } };
 

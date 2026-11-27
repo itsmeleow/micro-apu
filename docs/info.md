@@ -6,7 +6,7 @@ The declared input clock is 2 MHz. A shared divide-by-128 counter produces a 15,
 
 The mixer captures both wave levels before every four-clock PWM frame. Zero high voices gives 0% duty, one gives 50%, and two gives 100%. The 500 kHz carrier exceeds the Audio PMOD's recommended 200 kHz minimum. The captured level remains stable throughout the frame. Muting may take up to four clocks to clear the PWM output.
 
-There are two fixed-level square-wave voices. Noise, envelopes, sweep, volume and programmable pulse duty are omitted for physical fit.
+There are two fixed-level square-wave voices. Noise, envelopes, sweep, volume and programmable pulse duty are not supported.
 
 ### Pins
 
@@ -57,16 +57,18 @@ With a stable 2 MHz clock, assert reset for at least one edge, then release it. 
 
 Observe voice waveforms on outputs 0 and 1, and PWM on output 7. Both waveform periods must remain independent. Reset and global mute return the audio output to zero.
 
-MicroAPU Studio provides a virtual piano, MIDI-file player and two-part sequencer. It is prepared for publication at https://itsmeleow.github.io/micro-apu/. The publication must be enabled and completed by the repository owner. Local use is available through make studio. Browser preview generates audio locally. Board playback sends register commands to the synthesizer through the USB bridge. Chrome and Edge support WebSerial in secure contexts. A Python serial CLI is also supplied.
+MicroAPU Studio provides a virtual piano, MIDI-file player and two-part sequencer. Run `make studio` from the repository root and open http://127.0.0.1:8000/. Browser preview generates audio locally. Board playback sends register commands to the synthesizer through the USB bridge. Chrome and Edge support WebSerial in secure contexts. A Python serial CLI is also supplied.
 
-Local regression commands are make check and make gates. The standalone self-checking SV testbench covers all 127 half-periods. Cocotb compares observable outputs against an independent cycle model. The RTL-derived WAV demonstration contains two simultaneous voices and verifies their measured frequencies. The repository README contains installation and reproduction commands.
+Run `make check` for the local regression and `make gates` for gate-level checks after hardening. The standalone self-checking SV testbench covers all 127 half-periods. Cocotb compares observable outputs against an independent cycle model. The RTL-derived WAV demonstration contains two simultaneous voices and verifies their measured frequencies. The repository README contains installation and reproduction commands.
 
-Local physical verification produced a 70.38 × 51.68 µm GDS. Synthesis used 143 standard cells including 43 flip-flops. The final reported standard-cell utilization is 82.7701%. DRC, LVS, antenna and all 17 Tiny Tapeout prechecks passed. Worst extracted setup and hold slack were +12.602589 ns and +0.107085 ns at the template's 20 ns constraint. The declared musical clock remains 2 MHz. Official CI, board testing and silicon testing are separate validation stages and must be confirmed by the owner.
+### Physical verification
+
+Local physical verification produced a 70.38 × 51.68 µm GDS. Synthesis used 143 standard cells including 43 flip-flops. The final reported standard-cell utilization is 82.7701%. DRC, LVS, antenna and all 17 Tiny Tapeout prechecks passed. Worst extracted setup and hold slack were +12.602589 ns and +0.107085 ns at the template's 20 ns constraint. The declared musical clock remains 2 MHz. These are local flow results. Physical board and silicon operation have not been validated; GitHub Actions results are reported separately by the repository workflows.
 
 ## External hardware
 
 Use the Tiny Tapeout Audio PMOD on the dedicated output header with signal 7 selected. It filters and amplifies the PWM signal. Confirm orientation and a compatible 3.3 V interface before connecting power. Use its headphone or amplified speaker output. Do not attach a bare speaker directly to GPIO.
 
-The Tiny Tapeout controller bridge targets production DBv3 with RP2350. It uses PIO to maintain clock and bus setup/hold timing and mutes after 750 ms without host traffic. The repository firmware guide describes installation and project selection.
+The Tiny Tapeout controller bridge targets production DBv3 with RP2350. It uses PIO to maintain clock and bus setup/hold timing and mutes after 750 ms without host traffic. The [firmware guide](../firmware/README.md) describes installation and project selection.
 
-The FPGA implementation targets Digilent Basys 3 with XC7A35T-1CPG236C. Its onboard USB-UART accepts the same Studio protocol directly. Audio is on JA10, the eighth PMOD signal. The center button resets, LED0/LED1 show the voice waveforms, and LED2 shows the serial session. Build and pin details are in fpga/README.md. Physical board behavior remains to be verified.
+The FPGA implementation targets Digilent Basys 3 with XC7A35T-1CPG236C. Its onboard USB-UART accepts the same Studio protocol directly. Audio is on JA10, the eighth PMOD signal. The center button resets, LED0/LED1 show the voice waveforms, and LED2 shows the serial session. See the [Basys 3 guide](../fpga/README.md) for build instructions and pin assignments. Physical board operation has not been validated.
