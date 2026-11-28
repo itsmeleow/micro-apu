@@ -14,7 +14,7 @@ else
 SIM_BUILD = sim_build/rtl
 VERILOG_SOURCES = $(abspath ../src/pulse_voice.sv ../src/tt_um_leowang_micro_apu.sv)
 endif
-VERILOG_SOURCES += $(CURDIR)/tb.v
+VERILOG_SOURCES += $(CURDIR)/tb.sv
 # Icarus selects its waveform encoding with a vvp extended argument.
 PLUSARGS += -fst
 include $(shell cocotb-config --makefiles)/Makefile.sim
